@@ -40,6 +40,7 @@ SAVEHIST=10000
 setopt APPEND_HISTORY
 setopt SHARE_HISTORY
 setopt INC_APPEND_HISTORY
+setopt interactivecomments
 
 # Add ~/.local/bin to PATH
 export PATH="$HOME/.local/bin:$PATH"
@@ -90,7 +91,7 @@ mount-robust() {
 }
 
 # Arrhenius specific config
-if [[ "$(hostname)" == "arrhenius"* || "$HPC_RESOURCE_NAME" == "arrhenius" ]]; then
+if [[ "$(hostname)" == "arrhenius"* || "$HPC_RESOURCE_NAME" == "arrhenius" || "$SLURM_CLUSTER_NAME" == "arrhenius" ]]; then
   export UV_HTTP_TIMEOUT=36000
   export PYTHONDONTWRITEBYTECODE=1
   PROJECT_ID=$(
@@ -177,10 +178,11 @@ _auto_venv() {
   fi
 
   # Then, activate a new venv if present and not already active
-  if [[ -z "$VIRTUAL_ENV" && -f .venv/bin/activate ]]; then
-    echo "📦 Activating virtual environment in $PWD/.venv"
+  local venv="${UV_PROJECT_ENVIRONMENT:-.venv}"
+  if [[ -z "$VIRTUAL_ENV" && -f "$venv/bin/activate" ]]; then
+    echo "📦 Activating virtual environment in ${venv:A}"
     export VENV_PROJECT_DIR="$PWD"
-    source .venv/bin/activate
+    source "$venv/bin/activate"
   fi
 }
 c
